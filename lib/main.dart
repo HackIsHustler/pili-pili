@@ -15,6 +15,9 @@ import 'package:pili_pili/pages/page_commande_a_livrer.dart';
 import 'package:pili_pili/providers/commande_livreur_provider.dart';
 import 'package:pili_pili/pages/page_historique_livraisons.dart';
 import 'package:pili_pili/pages/page_commandes_terminees.dart';
+import 'package:pili_pili/pages/page_mes_tables.dart';
+import 'package:pili_pili/pages/page_commandes_serveur.dart';
+import 'package:pili_pili/providers/commande_serveur_provider.dart';
 import 'package:pili_pili/pages/page_cuisine.dart';
 import './widgets/widgets_page_accueil.dart';
 import 'pages/ma_page_accueil.dart';
@@ -37,6 +40,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => CommandeCuisineProvider()..chargerCommandes()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()..chargerNotifications()),
         ChangeNotifierProvider(create: (_) => CommandeLivreurProvider()..chargerCommandes()),
+        ChangeNotifierProvider(create: (_) => CommandeServeurProvider()..chargerTout()),
       ],
       child: const MonAppli(),
     ),
@@ -70,6 +74,8 @@ class MonAppli extends StatelessWidget {
         AppRoutes.commandeAlivrer: (context) => const PageCommandesALivrer(),
         AppRoutes.historiqueLivraisons: (context) => const PageHistoriqueLivraisons(),
         AppRoutes.commandesTerminees: (context) => const PageCommandesTerminees(),
+        AppRoutes.mesTables: (context) => const PageMesTables(),
+        AppRoutes.commandesServeur: (context) => const PageCommandesServeur(),
       },
     );
   }

@@ -29,6 +29,18 @@ const _sectionServeur = _SectionAide('Espace serveur', Icons.table_restaurant, [
     "Pourquoi je ne reçois aucune notification ?",
     "Vous devez être affecté à la table du client. L'administrateur fait cette affectation dans « Attribution des tables ». Sans affectation active sur cette table, personne n'est prévenu.",
   ),
+  _Faq(
+    "Comment suivre les commandes de mes tables ?",
+    "Ouvrez Profil > Commandes en cours. Chaque commande affiche sa table, ses produits et son avancement en cuisine. Un badge indique le nombre de commandes prêtes à apporter.",
+  ),
+  _Faq(
+    "Comment confirmer qu'une commande est servie ?",
+    "Quand la commande est « Prête à servir », touchez « Marquer comme servie » après l'avoir apportée à la table.",
+  ),
+  _Faq(
+    "À quoi sert « Mes tables » ?",
+    "Il liste les tables qui vous sont affectées et le nombre de commandes en cours sur chacune.",
+  ),
 ]);
 
 const _sectionCuisinier = _SectionAide('Espace cuisine', Icons.kitchen, [

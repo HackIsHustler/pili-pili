@@ -689,7 +689,7 @@ static Future<List<Map<String, dynamic>>> getCommandesCuisine() async {
     final result = await db.rawQuery('''
     SELECT COUNT(*) as total FROM commandes
     WHERE dateDebutPreparation IS NOT NULL
-      AND statut IN ('termine', 'en_livraison', 'livre')
+      AND statut IN ('termine', 'en_livraison', 'livre', 'servi')
   ''');
     return Sqflite.firstIntValue(result) ?? 0;
   }
@@ -1157,6 +1157,70 @@ static Future<bool> accepterLivraison(int commandeId, int livreurId) async {
     whereArgs: [commandeId]);
     return nbLignesModifiees > 0; // true si la commande a été acceptée, false sinon
 }
+
+//tables actuellement affectees a un server avec leur nombre de commandes en cours
+  static Future<List<Map<String, dynamic>>> getTablesDuServeur(int serveurId) async {
+    final db = await initDb();
+    return await db.rawQuery('''
+    SELECT
+    t.*,
+    a.dateDebut as affecteDepuis,
+    (SELECT COUNT(*) FROM commandes c
+    WHERE c.tableId = t.id
+    AND c.type IN ('sur_place', 'a_emporter')
+    AND c.statut IN ('en_attente', 'en_preparation', 'termine')) as commandesEnCours
+    FROM affectations_tables a
+    INNER JOIN tables t ON t.id = a.tableId
+    WHERE a.utilisateurId = ? AND a.dateFin IS NULL
+    ORDER BY t.numero
+    ''', [serveurId]);
+  }
+
+  //commandes a suivre sur les tables d'un serveur (les pretes en premier)
+  static Future<List<Map<String, dynamic>>> getCommandesEnCoursServeur(int serveurId) async {
+    final db = await initDb();
+    return await db.rawQuery('''
+    SELECT c.*, t.numero as tableNumero
+    FROM commandes c
+    INNER JOIN tables t ON t.id = c.tableId
+    INNER JOIN affectations_tables a
+      ON a.tableId = c.tableId AND a.dateFin IS NULL AND a.utilisateurId = ?
+    WHERE c.type IN ('sur_place', 'a_emporter')
+      AND c.statut IN ('en_attente', 'en_preparation', 'termine')
+    ORDER BY (c.statut = 'termine') DESC, c.created_at ASC
+  ''', [serveurId]);
+  }
+
+  // Passage à "terminé" : ne change rien si la commande n'est plus en préparation
+  static Future<bool> terminerPreparation(int commandeId) async {
+    final db = await initDb();
+    final nb = await db.update(
+      'commandes',
+      {'statut': 'termine'},
+      where: "id = ? AND statut = 'en_preparation'",
+      whereArgs: [commandeId],
+    );
+    return nb > 0;
+  }
+
+  // Le serveur confirme avoir apporté la commande : seulement si elle est prête
+// ET si elle est sur l'une de ses tables
+  static Future<bool> marquerCommandeServie(int commandeId, int serveurId) async {
+    final db = await initDb();
+    final nb = await db.update(
+      'commandes',
+      {'statut': 'servi'},
+      where: '''
+      id = ? AND statut = 'termine'
+      AND tableId IN (
+        SELECT tableId FROM affectations_tables
+        WHERE utilisateurId = ? AND dateFin IS NULL
+      )
+    ''',
+      whereArgs: [commandeId, serveurId],
+    );
+    return nb > 0;
+  }
 
 // ========== Statistiques pour le Dashboard ==========
 

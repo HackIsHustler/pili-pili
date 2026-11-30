@@ -25,6 +25,7 @@ class CommandeItem extends StatelessWidget {
   Color _getStatutColor() {
     switch (statut.toLowerCase()) {
       case 'termine':
+      case 'servi'  :
       case 'livre':
         return Colors.green;
       case 'en_livraison':
@@ -53,6 +54,8 @@ class CommandeItem extends StatelessWidget {
         return 'Annulée';
       case 'livre':
         return 'Livrée';
+      case 'servie':
+        return 'Servie';
       default:
         return statut;
     }

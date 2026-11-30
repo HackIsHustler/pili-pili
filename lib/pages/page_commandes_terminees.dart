@@ -44,6 +44,8 @@ class _PageCommandesTermineesState extends State<PageCommandesTerminees> {
         return 'En livraison';
       case 'livre':
         return 'Livrée';
+      case 'servi':
+        return 'Servie';
       default:
         return 'Prête';
     }
