@@ -67,6 +67,7 @@ class _PageHistoriqueLivraisonsState extends State<PageHistoriqueLivraisons> {
     final prenom = c['clientPrenom'];
     final nom = c['clientNom'];
     final client = (prenom != null && nom != null) ? "$prenom $nom" : "Client invité";
+    final dateLivraison = c['dateLivraison'] as String?;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -79,7 +80,11 @@ class _PageHistoriqueLivraisonsState extends State<PageHistoriqueLivraisons> {
           'Commande #${c['numeroCommande']}',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text("$client\n${_formatDate(c['created_at'])}"),
+        subtitle: Text(
+            "$client\n"
+            "Commander le ${_formatDate(c['created_at'])}"
+            "${dateLivraison != null ? "\n Livree le ${_formatDate(dateLivraison)}" : ""}",
+        ),
         isThreeLine: true,
         trailing: Text(
           '${(c['total'] as num).toInt()} fcfa',

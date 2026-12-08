@@ -14,7 +14,7 @@ import 'package:path/path.dart';
 
 class DatabaseManager {
   static Database? _database;
-  static const int _databaseVersion = 1;
+  static const int _databaseVersion = 2;
 
   static Future<Database> initDb() async {
     if (_database != null) return _database!;
@@ -30,13 +30,18 @@ class DatabaseManager {
           await _createTables(db);
         },
         onUpgrade: (Database db, int oldVersion, int newVersion) async {
-          // Migration future
+          if (oldVersion < 2) {
+            await db.execute('ALTER TABLE commandes ADD COLUMN dateLivraison DATETIME');
+          }
         },
       );
+
       return _database!;
+
     } catch (e) {
       throw Exception("Erreur init DB: $e");
     }
+
   }
 
   static Future<void> _createTables(Database db) async {
@@ -119,6 +124,7 @@ class DatabaseManager {
         modePaiement TEXT,
         dateDebutPreparation DATETIME,
         dureeEstimeeMinutes INTEGER,
+        dateLivraison DATETIME,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (utilisateurId) REFERENCES utilisateurs(id) ON DELETE SET NULL,
         FOREIGN KEY (tableId) REFERENCES tables(id) ON DELETE SET NULL
@@ -348,7 +354,7 @@ static Future<Personnel?> getPersonnelByutilisateurId(int utilisateurId) async {
   }
   return null;
 }
-  //methode pour gerer les produits
+  //LES METHODES POUR GERER LES PRODUITS
 
   //inserer un produit
   static Future<int> insertProduit(Produit produit) async {
@@ -384,7 +390,43 @@ static Future<Personnel?> getPersonnelByutilisateurId(int utilisateurId) async {
     );
   }
 
-  //le CRUD pour la table categorie
+  //tous les produits disponible ou non avec le nom de la categorie et le nombre de commande ou ils figurent
+  static Future<List<Map<String, dynamic>>> getProduitsAdmin() async {
+    final db = await initDb();
+    return await db.rawQuery('''
+    SELECT p.*, c.nom as categorieNom,
+    (SELECT COUNT(*) FROM commande_produits cp WHERE cp.produitId = p.id) as nombreCommandes
+    FROM produits p
+    LEFT JOIN categories c ON c.id = p.categorieId
+    ORDER BY p.nom COLLATE NOCASE
+    ''');
+  }
+
+  static Future<int> updateDisponibiliteProduit(int id, bool disponible) async {
+    final db = await initDb();
+    return await db.update(
+      'produits',
+      {'disponible': disponible ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  //supprime seulement si le produit n'a jamais ete commande. false = refuse
+  static Future<bool> supprimerProduitSiJamaisCommande(int id) async {
+    final db = await initDb();
+    return await db.transaction<bool>((txn) async {
+      final r = await txn.rawQuery(
+        'SELECT COUNT(*) as n FROM commande_produits WHERE produitId = ?',[id],
+      );
+      if ((Sqflite.firstIntValue(r) ?? 0) > 0) return false;
+
+      await txn.delete('produits', where: 'id = ?', whereArgs: [id]);
+      return true;
+    });
+  }
+
+  //LE CRUD POUR GERER LA CATEGORIE
 
   //inserer une categorie
   static Future<int> insertCategorie(Categorie categorie) async {
@@ -1011,6 +1053,7 @@ static Future<List<Produit>> getProduitsParPopularite() async {
       COUNT(pl.id) as nombreLikes
     FROM produits p
     LEFT JOIN produits_likes pl ON pl.produitId = p.id
+    WHERE p.disponible = 1
     GROUP BY p.id
     ORDER BY nombreLikes DESC
   ''');
@@ -1287,7 +1330,7 @@ static Future<bool> demarrerLivraison(int commandeId, int livreurId) async {
 //le livreur confirme la livraison: possible seulement si elle est en cours
 static Future<bool> marquerCommandeLivree(int commandeId, int livreurId) async {
     final db = await initDb();
-    final nb = await db.update('commandes', {'statut': 'livre'},
+    final nb = await db.update('commandes', {'statut': 'livre', 'dateLivraison': DateTime.now().toIso8601String(),},
       where: "id = ? AND livreurId = ? AND statut = 'en_livraison'",
       whereArgs: [commandeId, livreurId],
     );

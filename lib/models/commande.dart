@@ -12,6 +12,7 @@ class Commande {
   final String? modePaiement; // "espece", "carte", "mobile_money"
   final DateTime? dateDebutPreparation;
   final int? dureeEstimeeMinutes;
+  final DateTime? dateLivraison;
   final DateTime createdAt;
 
   Commande({
@@ -25,6 +26,7 @@ class Commande {
     required this.statut,
     required this.total,
     this.adresseLivraison,
+    this.dateLivraison,
     this.modePaiement,
     this.dateDebutPreparation,
     this.dureeEstimeeMinutes,
@@ -43,6 +45,7 @@ class Commande {
       statut: map['statut'],
       total: map['total'].toDouble(),
       adresseLivraison: map['adresseLivraison'],
+      dateLivraison: map['dateLivraison'] != null ? DateTime.parse(map['dateLivraison']) : null,
       modePaiement: map['modePaiement'],
       dateDebutPreparation: map['dateDebutPreparation'] != null ? DateTime.parse(map['dateDebutPreparation']) : null,
       dureeEstimeeMinutes: map['dureeEstimeeMinutes'],
@@ -62,6 +65,7 @@ class Commande {
       'statut': statut,
       'total': total,
       'adresseLivraison': adresseLivraison,
+      'dateLivraison' : dateLivraison?.toIso8601String(),
       'modePaiement': modePaiement,
       'dateDebutPreparation': dateDebutPreparation?.toIso8601String(),
       'dureeEstimeeMinutes': dureeEstimeeMinutes,

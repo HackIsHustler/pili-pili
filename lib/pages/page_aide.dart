@@ -82,6 +82,18 @@ const _sectionAdmin = _SectionAide('Espace administrateur', Icons.dashboard, [
     "Où se trouvent les outils d'administration ?",
     "Dans Profil > Dashboard Admin.",
   ),
+  _Faq(
+    "Comment modifier ou masquer un produit ?",
+    "Ouvrez Profil > Gérer les produits. Touchez le crayon pour modifier le nom, le prix, la catégorie, la photo ou la durée de préparation. L'interrupteur « Disponible » masque le produit du catalogue sans le supprimer.",
+  ),
+  _Faq(
+    "Pourquoi ne puis-je pas supprimer un produit ?",
+    "Un produit déjà commandé ne peut pas être supprimé, pour conserver l'historique des commandes. Rendez-le indisponible : il disparaît du catalogue mais reste dans les anciennes commandes.",
+  ),
+  _Faq(
+    "Comment est calculée la durée de préparation d'une commande ?",
+    "La cuisine se voit proposer la durée du produit le plus long de la commande. Elle peut la modifier avant d'accepter.",
+  ),
 ]);
 
 // ---------- Sections pour tout le monde ----------

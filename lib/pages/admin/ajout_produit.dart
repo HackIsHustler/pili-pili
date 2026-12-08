@@ -5,6 +5,7 @@ import 'package:path/path.dart' as path;
 import 'package:pili_pili/models/categorie.dart';
 import 'package:pili_pili/models/produit.dart';
 import 'package:pili_pili/services/database_manager.dart';
+import 'package:pili_pili/services/image_storage.dart';
 import 'package:pili_pili/widgets/champ_de_saisie.dart';
 import 'package:pili_pili/widgets/zone_de_message.dart';
 import 'package:image_picker/image_picker.dart';
@@ -21,6 +22,7 @@ class _AjoutProduitPageState extends State<AjoutProduitPage> {
   final TextEditingController _nomController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _prixController = TextEditingController();
+  final TextEditingController _dureeController = TextEditingController(text: '10');
 
   File? _imageFile;
   final ImagePicker _picker = ImagePicker();
@@ -29,14 +31,6 @@ class _AjoutProduitPageState extends State<AjoutProduitPage> {
   bool _disponible = true;
   bool _isSubmitting = false;
   List<Categorie> _categories = [];
-
-  Future<String> _copierImagePermanente(File image) async {
-  final directoryPermanent = await getApplicationDocumentsDirectory();
-  final nomFichier = '${DateTime.now().millisecondsSinceEpoch}_${path.basename(image.path)}';
-  final nouveauChemin = path.join(directoryPermanent.path, nomFichier);
-  final nouveauFichier = await image.copy(nouveauChemin);
-  return nouveauFichier.path;
-}
 
   @override
   void initState() {
@@ -138,11 +132,17 @@ class _AjoutProduitPageState extends State<AjoutProduitPage> {
       return;
     }
 
+    final duree = int.tryParse(_dureeController.text.trim());
+    if (duree == null || duree <= 0 || duree > 240) {
+      SnackBarHelper.warning(context, "Veuillez entrer une duree de preparation valide (en minutes)");
+      return;
+    }
+
     //verifie si une image a ete selectionne
     setState(() => _isSubmitting = true);
     String? imagePath;
     try {
-      imagePath = await _copierImagePermanente(_imageFile!);
+      imagePath = await ImageStorage.copierVersStockagePermanent(_imageFile!);
     } catch (e) {
       if (mounted) {
         SnackBarHelper.error(context, "Erreur lors de la copie de l'image: $e");
@@ -156,6 +156,7 @@ class _AjoutProduitPageState extends State<AjoutProduitPage> {
         nom: nom,
         description: description.isNotEmpty ? description : null,
         prix: prix,
+        dureePreparation: duree,
         categorieId: _categorieId!,
         imageUrl: imagePath!,
         disponible: _disponible,
@@ -215,6 +216,12 @@ class _AjoutProduitPageState extends State<AjoutProduitPage> {
                 controller: _prixController,
                 hintText: "Prix",
                 keyboardType: TextInputType.number,
+              ),
+              const SizedBox(height: 12),
+              AuthTextField(
+                  controller: _dureeController,
+                  hintText: "Duree de preparation (minutes)",
+                  keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 12),
 
@@ -339,6 +346,7 @@ class _AjoutProduitPageState extends State<AjoutProduitPage> {
     _nomController.dispose();
     _descriptionController.dispose();
     _prixController.dispose();
+    _dureeController.dispose();
     super.dispose();
   }
 }

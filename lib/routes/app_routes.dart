@@ -14,4 +14,5 @@ class AppRoutes {
   static const String commandesTerminees = '/commandes-terminees';
   static const String mesTables = '/mes-tables';
   static const String commandesServeur = '/commandes-serveur';
+  static const String gestionProduits = '/gestion-produits';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pili_pili/controllers/commande_serveur_controller.dart';
+import 'package:pili_pili/pages/admin/gestion_affectations.dart';
 import 'package:pili_pili/utils/session_refresh.dart';
 import 'package:provider/provider.dart';
 import 'package:pili_pili/routes/app_routes.dart';
@@ -12,6 +13,7 @@ import 'package:pili_pili/pages/page_aide.dart';
 import 'package:pili_pili/widgets/zone_de_message.dart';
 import 'package:pili_pili/providers/commande_cuisine_provider.dart';
 import 'package:pili_pili/providers/commande_serveur_provider.dart';
+import 'package:pili_pili/utils/transition_page.dart';
 import '../widgets/widget_page_profil.dart';
 import '../style/style.dart';
 
@@ -203,10 +205,16 @@ class _PageProfilState extends State<PageProfil> {
           items.add(ProfilItem(
             icon: Icons.restaurant_menu,
             label: 'Gérer les produits',
+            onTap: (){
+              Navigator.pushNamed(context, AppRoutes.gestionProduits);
+            },
           ));
           items.add(ProfilItem(
             icon: Icons.table_restaurant,
             label: 'Gérer les tables',
+            onTap: (){
+              Navigator.push(context, slideRoute(const GestionAffectations()));
+            },
           ));
           break;
 
